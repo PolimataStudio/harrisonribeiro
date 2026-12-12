@@ -2026,9 +2026,14 @@
     const answer = $('.faq-answer', item);
     if (!question || !answer) return;
 
-    question.addEventListener('click', () => {
+    question.addEventListener('click', (e) => {
+      // Impede que o <details> execute a alternância nativa,
+      // que entraria em conflito com o controle manual abaixo.
+      e.preventDefault();
+
       const isOpen = item.hasAttribute('open');
-      // close others
+
+      // Fecha qualquer outro item aberto
       $$('.faq-item').forEach(other => {
         if (other !== item && other.hasAttribute('open')){
           other.removeAttribute('open');
@@ -2036,21 +2041,29 @@
           if (a) a.style.maxHeight = '0px';
         }
       });
+
       if (isOpen){
+        // Estado atual: aberto → fechar
         item.removeAttribute('open');
         answer.style.maxHeight = '0px';
       } else {
+        // Estado atual: fechado → abrir
         item.setAttribute('open', '');
+        // Força reflow para que a transição de max-height dispare corretamente
+        void answer.offsetHeight;
         answer.style.maxHeight = answer.scrollHeight + 'px';
       }
     });
   });
-  // open first by default
+  // Abre o primeiro FAQ por padrão, com reflow forçado
   const firstFaq = $('.faq-item');
   if (firstFaq){
     firstFaq.setAttribute('open', '');
     const a = $('.faq-answer', firstFaq);
-    if (a) setTimeout(() => { a.style.maxHeight = a.scrollHeight + 'px'; }, 100);
+    if (a){
+      void a.offsetHeight;
+      a.style.maxHeight = a.scrollHeight + 'px';
+    }
   }
 
   // ===================== IMAGE FALLBACK =====================
